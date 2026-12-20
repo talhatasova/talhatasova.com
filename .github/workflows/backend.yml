@@ -26,7 +26,7 @@ jobs:
           pytest -q
 
       - name: CloudFront Function tests
-        run: node --test infra/
+        run: node --test "infra/*.test.js"
 
       - uses: hashicorp/setup-terraform@v3
       - name: Terraform fmt + validate

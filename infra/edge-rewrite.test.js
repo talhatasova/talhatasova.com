@@ -1,4 +1,4 @@
-// node --test infra/  — runs the CloudFront Function locally against sample requests.
+// node --test "infra/*.test.js"  — runs the CloudFront Function locally against sample requests.
 const test = require("node:test");
 const assert = require("node:assert");
 const fs = require("node:fs");
