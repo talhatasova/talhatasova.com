@@ -1,0 +1,37 @@
+name: backend
+
+on:
+  push:
+    branches: [main]
+    paths: ["backend/**", "infra/**", ".github/workflows/backend.yml"]
+  pull_request:
+    paths: ["backend/**", "infra/**", ".github/workflows/backend.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Lambda unit tests
+        working-directory: backend/counter
+        run: |
+          pip install pytest boto3
+          pytest -q
+
+      - name: CloudFront Function tests
+        run: node --test infra/
+
+      - uses: hashicorp/setup-terraform@v3
+      - name: Terraform fmt + validate
+        working-directory: infra
+        run: |
+          terraform fmt -check -recursive
+          terraform init -backend=false -input=false
+          terraform validate
