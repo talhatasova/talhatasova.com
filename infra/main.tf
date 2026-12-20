@@ -18,9 +18,11 @@ terraform {
 }
 
 locals {
-  domain      = "talhatasova.com"
-  github_repo = "talhatasova/talhatasova.com"
-  tags        = { Project = "talhatasova.com", ManagedBy = "terraform" }
+  domain = "talhatasova.com"
+  # GitHub immutable OIDC subject (owner@id/repo@id): a deleted-and-recreated repo with the
+  # same name can't assume our roles. From: gh api repos/<repo>/actions/oidc/customization/sub
+  github_sub_prefix = "repo:talhatasova@60284239/talhatasova.com@1504909324"
+  tags              = { Project = "talhatasova.com", ManagedBy = "terraform" }
 }
 
 # Project Region: every regional resource lives here.
