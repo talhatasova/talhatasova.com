@@ -20,7 +20,13 @@ test("files and OG images pass through", () => {
 });
 
 test("missing trailing slash redirects", () => {
-  assert.equal(run("/blog").headers.location.value, "/blog/");
+  assert.equal(run("/blog").headers.location.value, "https://talhatasova.com/blog/");
+});
+
+test("no open redirect via protocol-relative paths", () => {
+  for (const uri of ["//evil.com/x", "///evil.com/x", "/\\evil.com/x"]) {
+    assert.equal(run(uri).headers.location.value, "https://talhatasova.com/evil.com/x/");
+  }
 });
 
 test("www redirects to apex", () => {

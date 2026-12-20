@@ -5,12 +5,14 @@
 function handler(event) {
   var req = event.request;
   var host = req.headers.host ? req.headers.host.value : "";
+  // Collapse leading slashes/backslashes: "//evil.com/x" must never become a
+  // protocol-relative Location header (open redirect).
+  var uri = req.uri.replace(/^[\/\\]+/, "/");
 
   if (host === "www.talhatasova.com") {
-    return redirect("https://talhatasova.com" + req.uri);
+    return redirect(uri);
   }
 
-  var uri = req.uri;
   if (uri.endsWith("/")) {
     req.uri = uri + "index.html";
     return req;
@@ -23,10 +25,11 @@ function handler(event) {
   return req;
 }
 
-function redirect(location) {
+// Always absolute on our own host, so the target can't be steered off-site.
+function redirect(path) {
   return {
     statusCode: 301,
     statusDescription: "Moved Permanently",
-    headers: { location: { value: location } },
+    headers: { location: { value: "https://talhatasova.com" + path } },
   };
 }
