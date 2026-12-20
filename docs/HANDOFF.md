@@ -31,10 +31,30 @@ https://cloudresumechallenge.dev/docs/the-challenge/
 - Windows konsolunda AWS CLI Unicode karakterlerde `charmap` hatası veriyor. Çözümü: `$env:PYTHONUTF8="1"; $env:PYTHONIOENCODING="utf-8"`.
 - `~/.claude.json` dosyasında tekrar eden proje anahtarları var. PowerShell'in `ConvertFrom-Json` komutu bu dosyayı okurken hata veriyor. Dosyayı JSON olarak okuyup baştan yazma, sadece hedefli metin düzenlemesi yap.
 - New AWS experience kısıtları: tüm bölgesel kaynaklar `eu-north-1`'de olmalı. CloudFront (global) ve ona bağlı ACM sertifikası us-east-1'de olabilir. **Lambda@Edge yasak**, StackSets ve cross-region işlemler yasak. Ayrıntılar CLAUDE.md'de.
+5. **Altyapı kodu yazıldı (2026-12-20)**, henüz apply edilmedi. İçerik şimdilik placeholder.
+   - Repo: https://github.com/talhatasova/talhatasova.com (public). Proje kökü git repo, `main` dalı.
+   - `infra/bootstrap/`: Terraform state bucket'ı `talhatasova-tfstate-151110387724` **oluşturuldu** (local state, gitignore'da).
+   - `infra/`: S3 (private) + CloudFront (OAC, CloudFront Function, güvenlik başlıkları, PriceClass_100) + ACM (us-east-1) + Cloudflare DNS + HTTP API → Lambda (python3.13, arm64) → DynamoDB + GitHub OIDC site-deploy rolü. API, CloudFront'ta `/api/*` altında (CORS yok).
+   - `backend/counter/`: Lambda ve pytest testleri. `infra/edge-rewrite.test.js`: CloudFront Function testi (`node --test infra/`).
+   - `.github/workflows/frontend.yml` (build → S3 sync → invalidation, OIDC), `backend.yml` (testler + fmt/validate).
+   - Sitede `VisitorCounter` bileşeni var, `POST /api/visits` çağırıyor.
+
+### Kararlar
+- **DNS Cloudflare'de kalıyor** (Route 53 değil). Domain **Cloudflare Registrar**'da kayıtlı, nameserver değiştirilemiyor. Kayıtlar Terraform'un Cloudflare provider'ıyla yönetiliyor, `proxied=false`. Cloudflare Email Routing'in MX/SPF/DKIM kayıtlarına dokunulmuyor. Kullanıcı e-postayı aktif kullanmıyor.
+- **WAF yok** (aylık yaklaşık 6–10 USD, krediyi yer). Yerine API Gateway throttling: 10 rps, burst 20.
+- CloudFront access logları kapalı (maliyet). İstenirse eklenir.
+- CSP başlığı yok: Next.js inline script'leri hash/nonce olmadan kırılır. İleride eklenebilir.
+
+### Terraform'u yerelde çalıştırma
+`infra/tf.ps1`, `aws login` kimliğini ortam değişkenine aktarıyor (Terraform `login_session` okuyamıyor, `credential_process` Windows'ta da çalışmadı). Cloudflare token'ını `~/.secrets/cloudflare-token` dosyasından okuyor. Kullanım: `cd infra; .\tf.ps1 plan`. Terraform winget ile kuruldu, yeni terminalde PATH'te olmalı.
 
 ## Sıradaki adımlar
-1. ~~Şablon seçimi~~ (tamamlandı: Magic UI)
-2. **Kullanıcının CV ve proje bilgilerini topla**, içeriği `site/src/data/resume.tsx` dosyasına yaz. Şablondaki örnek blog yazılarını (`site/content/*.mdx`) ve `site/public` içindeki örnek logoları değiştir ya da sil. Proje kökünde `git init` yapılacak.
+1. **Cloudflare API token** (Zone → DNS → Edit, sadece talhatasova.com) → `~/.secrets/cloudflare-token`.
+2. Cloudflare'deki eski apex A/AAAA kayıtlarını (ölü Railway uygulamasına proxy'li) sil, yoksa apex CNAME çakışır.
+3. `cd infra; .\tf.ps1 apply`. Sonra çıktılardan GitHub repo variables'ları ayarla: `AWS_SITE_DEPLOY_ROLE`, `SITE_BUCKET`, `DISTRIBUTION_ID`. frontend workflow'unu tekrar çalıştır.
+4. Doğrula: https, www→apex yönlendirmesi, `/blog/x/`, OG görselleri, sayaç, güvenlik başlıkları.
+5. Backend CI/CD: Terraform'un CI'dan apply yapması (ayrı, main + environment korumalı rol, Cloudflare token GitHub secret olarak).
+6. İçerik: CV/proje bilgileri → `site/src/data/resume.tsx`, örnek blog yazıları ve logolar silinecek. CRC son adımı: blog yazısı.
 3. Cloud Resume Challenge altyapısı (hepsi IaC ile):
    - S3 (private) + CloudFront (OAC) + ACM sertifikası (us-east-1)
    - talhatasova.com DNS ayarı (Route 53 ya da domainin bulunduğu registrar)
