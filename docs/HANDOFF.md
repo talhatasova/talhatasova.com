@@ -48,12 +48,14 @@ https://cloudresumechallenge.dev/docs/the-challenge/
 ### Terraform'u yerelde çalıştırma
 `infra/tf.ps1`, `aws login` kimliğini ortam değişkenine aktarıyor (Terraform `login_session` okuyamıyor, `credential_process` Windows'ta da çalışmadı). Cloudflare token'ını `~/.secrets/cloudflare-token` dosyasından okuyor. Kullanım: `cd infra; .\tf.ps1 plan`. Terraform winget ile kuruldu, yeni terminalde PATH'te olmalı.
 
+## Canlı (2026-12-21)
+https://talhatasova.com yayında. 26 kaynak apply edildi. CloudFront `E1PQAANF2AODNK` (`d1pe7944krsmk3.cloudfront.net`), bucket `talhatasova-site-151110387724`, API `kczqi8zagg`. Cloudflare token `~/.secrets/cloudflare-token` dosyasında. GitHub repo variables ayarlı: `AWS_SITE_DEPLOY_ROLE`, `SITE_BUCKET`, `DISTRIBUTION_ID`. `main`'e push edilince frontend otomatik deploy ediliyor.
+Doğrulananlar: HTTPS, http/www/slash'sız adres yönlendirmeleri (301), blog sayfaları, OG `image/png`, 404 sayfası, S3'e doğrudan erişim 403, sayaç çalışıyor, güvenlik başlıkları geliyor, open redirect kapalı.
+- GitHub OIDC **immutable subject** formatını kullanıyor: `repo:talhatasova@60284239/talhatasova.com@1504909324:...`. Yeni rol eklerken bu prefix'i kullan (`local.github_sub_prefix`).
+- Sayaç kurulum testlerinden 2'de başladı.
+
 ## Sıradaki adımlar
-1. **Cloudflare API token** (Zone → DNS → Edit, sadece talhatasova.com) → `~/.secrets/cloudflare-token`.
-2. Cloudflare'deki eski apex A/AAAA kayıtlarını (ölü Railway uygulamasına proxy'li) sil, yoksa apex CNAME çakışır.
-3. `cd infra; .\tf.ps1 apply`. Sonra çıktılardan GitHub repo variables'ları ayarla: `AWS_SITE_DEPLOY_ROLE`, `SITE_BUCKET`, `DISTRIBUTION_ID`. frontend workflow'unu tekrar çalıştır.
-4. Doğrula: https, www→apex yönlendirmesi, `/blog/x/`, OG görselleri, sayaç, güvenlik başlıkları.
-5. Backend CI/CD: Terraform'un CI'dan apply yapması (ayrı, main + environment korumalı rol, Cloudflare token GitHub secret olarak).
+1. Backend CI/CD: Terraform'un CI'dan apply yapması (ayrı, main + environment korumalı rol, Cloudflare token GitHub secret olarak).
 6. İçerik: CV/proje bilgileri → `site/src/data/resume.tsx`, örnek blog yazıları ve logolar silinecek. CRC son adımı: blog yazısı.
 3. Cloud Resume Challenge altyapısı (hepsi IaC ile):
    - S3 (private) + CloudFront (OAC) + ACM sertifikası (us-east-1)
