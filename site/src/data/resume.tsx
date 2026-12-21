@@ -48,9 +48,9 @@ export const DATA = {
   headline: "[Role, e.g. Data Analyst]",
   description: "[One-line positioning: role + what you are good at.]",
   summary: "[Two sentences about you: what you do and what you are looking for.]",
-  location: "Munich",
-  country: "Germany",
-  languages: "TR / EN / DE",
+  location: "[City]",
+  country: "[Country]",
+  languages: "[Languages]",
   availability: "Open to roles · hybrid or remote",
   avatarUrl: "",
   cvPdf: "", // e.g. "/cv.pdf" once the file is in public/
@@ -60,11 +60,11 @@ export const DATA = {
     { href: "/cv/", icon: FileTextIcon, label: "CV" },
   ],
   contact: {
-    email: "hello@talhatasova.com",
+    email: "you@example.com",
     social: {
       GitHub: { name: "GitHub", url: "https://github.com/talhatasova", icon: Icons.github, navbar: true },
       LinkedIn: { name: "LinkedIn", url: "https://www.linkedin.com/in/[handle]", icon: Icons.linkedin, navbar: true },
-      Email: { name: "Email", url: "mailto:hello@talhatasova.com", icon: Icons.email, navbar: true },
+      Email: { name: "Email", url: "mailto:you@example.com", icon: Icons.email, navbar: true },
     },
   },
 
