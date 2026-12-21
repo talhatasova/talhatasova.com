@@ -48,9 +48,9 @@ export const DATA = {
   headline: "[Role, e.g. Data Analyst]",
   description: "[One-line positioning: role + what you are good at.]",
   summary: "[Two sentences about you: what you do and what you are looking for.]",
-  location: "[City]",
-  country: "[Country]",
-  languages: "[Languages]",
+  location: "Munich",
+  country: "Germany",
+  languages: "TR / EN / DE",
   availability: "Open to roles · hybrid or remote",
   avatarUrl: "",
   cvPdf: "", // e.g. "/cv.pdf" once the file is in public/
