@@ -32,9 +32,9 @@ export function HomeView() {
   const label = ROLES.find((r) => r.id === role)?.label;
 
   return (
-    <div data-page="home" className="flex min-h-dvh flex-col pb-[84px] text-sm fit:h-dvh">
-      <div className="mx-auto flex w-full max-w-[1480px] flex-wrap items-center gap-2 px-5 pt-5 pb-3">
-        <span className="mr-1 text-[13px] text-muted-foreground">Show work for</span>
+    <div data-page="home" className="flex min-h-dvh flex-col pb-[84px] text-sm fit:h-dvh xl:pb-3">
+      <div className="mx-auto flex w-full max-w-[1480px] flex-wrap items-center gap-2 px-5 pt-5 pb-3 xl:h-[88px] xl:flex-nowrap xl:py-0">
+        <span className="mr-1 text-[13px] text-muted-foreground xl:sr-only">Show work for</span>
         <div role="group" aria-label="Filter by role" className="flex flex-wrap gap-1.5">
           {[{ id: "all" as const, label: "All" }, ...ROLES].map((r) => (
             <button
@@ -53,25 +53,28 @@ export function HomeView() {
             </button>
           ))}
         </div>
-        {fromLink && (
-          <span className="rounded-full border border-success-border bg-success-bg px-2.5 py-1 text-xs text-success-fg">Picked from your link</span>
-        )}
-        <span aria-live="polite" className="basis-full font-mono text-xs text-muted-foreground sm:ml-auto sm:basis-auto">
-          {all ? "Showing everything" : `Tailored for ${label}`}
+        <span className="flex basis-full items-center gap-2 sm:ml-auto sm:basis-auto">
+          {fromLink && (
+            <span className="rounded-full border border-success-border bg-success-bg px-2.5 py-1 text-xs whitespace-nowrap text-success-fg">Picked from your link</span>
+          )}
+          <span aria-live="polite" className="font-mono text-xs whitespace-nowrap text-muted-foreground">
+            {all ? "Showing everything" : `Tailored for ${label}`}
+          </span>
         </span>
       </div>
 
       <main className="mx-auto grid w-full max-w-[1480px] grid-cols-1 gap-3.5 px-5 pb-2.5 wide:grid-cols-12 fit:min-h-0 fit:flex-1">
         <div className={cn(column, "wide:col-span-3")}>
-          <div className="order-1 flex-none wide:order-none"><ProfileCard /></div>
-          <EducationCard fits={fits} all={all} className="order-5 wide:order-none fit:flex-1" />
+          <ProfileCard className="order-1 wide:order-none fit:flex-1" />
+          <SkillsCard fits={fits} all={all} className="order-4 flex-none wide:order-none" />
         </div>
         <div className={cn(column, "wide:col-span-5")}>
-          <ExperienceCard fits={fits} all={all} className="order-2 wide:order-none fit:flex-1" />
-          <SkillsCard fits={fits} all={all} className="order-4 wide:order-none flex-none" />
+          {/* split the column 50/50 so the latest roles and both schools are visible at once */}
+          <ExperienceCard fits={fits} all={all} className="order-2 wide:order-none fit:flex-1 fit:basis-0" />
+          <EducationCard fits={fits} all={all} className="order-5 wide:order-none fit:flex-1 fit:basis-0" />
         </div>
         <div className={cn(column, "wide:col-span-4")}>
-          <ProjectsCard fits={fits} all={all} onShowAll={() => pick("all")} className="order-3 wide:order-none fit:flex-1" />
+          <ProjectsCard fits={fits} all={all} className="order-3 wide:order-none fit:flex-1" />
         </div>
       </main>
 

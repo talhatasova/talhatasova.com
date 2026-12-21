@@ -43,17 +43,17 @@ function Mark({ mark, color, logoUrl, small }: { mark: string; color: string; lo
   );
 }
 
-export function ProfileCard() {
+export function ProfileCard({ className }: { className?: string }) {
   return (
-    <BlurFade delay={0.04} className="flex-none overflow-hidden rounded-[20px] border bg-card">
-      <div className="relative h-[92px] overflow-hidden bg-[linear-gradient(var(--sky-from),var(--sky-via)_70%,var(--sky-to))]">
+    <BlurFade delay={0.04} className={cn("flex flex-none flex-col overflow-hidden rounded-[20px] border bg-card", className)}>
+      <div className="relative h-[92px] flex-none overflow-hidden fit:h-[clamp(92px,22vh,190px)] bg-[linear-gradient(var(--sky-from),var(--sky-via)_70%,var(--sky-to))]">
         <MunichSkyline />
         <span className="absolute top-2.5 right-2.5 inline-flex items-center gap-1 rounded-full bg-card/90 px-2.5 py-1 text-xs font-semibold">
           <MapPinIcon aria-hidden="true" className="size-3 text-brand" />
           {DATA.location}, {DATA.country}
         </span>
       </div>
-      <div className="flex flex-col gap-2.5 px-[18px] pb-[18px]">
+      <div className="flex flex-1 flex-col gap-2.5 px-[18px] pb-[18px]">
         <Avatar className="relative -mt-8 size-16 border-[3px] border-card bg-muted">
           {DATA.avatarUrl && <AvatarImage alt={DATA.name} src={DATA.avatarUrl} />}
           <AvatarFallback>{DATA.initials}</AvatarFallback>
@@ -69,7 +69,7 @@ export function ProfileCard() {
           {DATA.availability}
         </span>
         <p className="text-[13px] leading-relaxed text-foreground/80">{DATA.summary}</p>
-        <div className="flex flex-wrap gap-2">
+        <div className="mt-auto flex flex-wrap gap-2">
           <Link href="/cv/" className="rounded-full bg-brand px-4 py-2 text-sm font-semibold text-brand-foreground transition-opacity hover:opacity-90">
             View CV
           </Link>
@@ -124,13 +124,13 @@ export function ExperienceCard({ fits, all, className }: { fits: Fits; all: bool
 }
 
 export function SkillsCard({ fits, all, className }: { fits: Fits; all: boolean; className?: string }) {
-  const shown = DATA.skills.filter((s) => fits(s.roles));
+  const n = DATA.skills.filter((s) => fits(s.roles)).length;
   return (
-    <Card title="Skills" count={all ? undefined : `${shown.length} of ${DATA.skills.length}`} delay={0.12} className={className}>
-      <ul className="grid grid-cols-2 gap-[7px] px-4 pb-3.5 sm:grid-cols-3">
-        {shown.map(({ name, icon: Icon }) => (
-          <li key={name} className="flex items-center gap-2 rounded-xl border border-border/60 px-2.5 py-[5px] text-[13px] font-medium transition-colors hover:border-border">
-            <Icon className="size-[18px] flex-none rounded-sm dark:bg-white dark:p-px" />
+    <Card title="Skills" count={all ? undefined : `${n} of ${DATA.skills.length}`} delay={0.12} className={className}>
+      <ul className="flex flex-wrap gap-1.5 px-4 pb-3.5">
+        {DATA.skills.map(({ name, icon: Icon, roles }) => (
+          <li key={name} className={cn("flex items-center gap-1.5 rounded-full border border-border/60 py-1 pr-2.5 pl-1.5 text-xs font-medium transition-[opacity,border-color] hover:border-border", !fits(roles) && "opacity-40")}>
+            <Icon className="size-4 flex-none rounded-sm dark:bg-white dark:p-px" />
             {name}
           </li>
         ))}
@@ -139,16 +139,16 @@ export function SkillsCard({ fits, all, className }: { fits: Fits; all: boolean;
   );
 }
 
-function Thumb({ p }: { p: Project }) {
+function Thumb({ p, small }: { p: Project; small?: boolean }) {
   return (
-    <span className="relative size-[52px] flex-none">
+    <span className={cn("relative flex-none", small ? "size-8 text-[10px]" : "size-[52px] text-[13px]")}>
       {"image" in p.thumb ? (
         <img src={p.thumb.image} alt="" className="size-full rounded-xl object-cover" />
       ) : (
         <span
           aria-hidden="true"
           style={{ backgroundImage: `linear-gradient(135deg, ${p.thumb.from}, ${p.thumb.to})`, color: p.thumb.fg ?? "#fff" }}
-          className="grid size-full place-items-center rounded-xl font-mono text-[13px] font-semibold"
+          className="grid size-full place-items-center rounded-xl font-mono font-semibold"
         >
           {p.thumb.glyph}
         </span>
@@ -158,45 +158,43 @@ function Thumb({ p }: { p: Project }) {
   );
 }
 
-export function ProjectsCard({ fits, all, onShowAll, className }: { fits: Fits; all: boolean; onShowAll: () => void; className?: string }) {
-  const shown = DATA.projects.filter((p) => fits(p.roles));
+export function ProjectsCard({ fits, all, className }: { fits: Fits; all: boolean; className?: string }) {
+  const n = DATA.projects.filter((p) => fits(p.roles)).length;
   return (
     <Card
       title="Projects"
-      count={all ? `${DATA.projects.length}` : `${shown.length} of ${DATA.projects.length}`}
+      count={all ? `${DATA.projects.length}` : `${n} of ${DATA.projects.length} relevant`}
       delay={0.16}
       scrollLabel="Projects list"
       className={className}
     >
-      {shown.length === 0 ? (
-        <div className="flex flex-col items-start gap-2 px-5 pb-5 text-[13px] text-muted-foreground">
-          No projects for this role yet.
-          <button type="button" onClick={onShowAll} className="rounded-full border px-3 py-1 text-foreground hover:bg-muted">Show all</button>
-        </div>
-      ) : (
-        <ul className="px-2.5 pb-2.5">
-          {shown.map((p) => {
+      <ul className="px-2.5 pb-2.5">
+          {DATA.projects.map((p) => {
             const external = p.href.startsWith("http");
+            const full = fits(p.roles);
             return (
               <li key={p.title}>
                 <a
                   href={p.href}
                   target={external ? "_blank" : undefined}
                   rel={external ? "noopener noreferrer" : undefined}
-                  className="flex items-center gap-3 rounded-2xl px-2.5 py-[9px] transition-colors hover:bg-muted"
+                  className={cn("flex items-center gap-3 rounded-2xl px-2.5 transition-colors hover:bg-muted", full ? "py-[9px]" : "py-[5px] opacity-50 hover:opacity-100")}
                 >
-                  <Thumb p={p} />
+                  <Thumb p={p} small={!full} />
+                  {full ? (
                   <span className="flex min-w-0 flex-col gap-0.5">
                     <span className="font-semibold">{p.title}</span>
                     <span className="line-clamp-2 text-xs leading-snug text-muted-foreground">{p.description}</span>
                     <span className="flex flex-wrap gap-1">{p.tags.map((t) => <span key={t} className={cn(tag, "font-mono text-[10px]")}>{t}</span>)}</span>
                   </span>
+                  ) : (
+                    <span className="min-w-0 flex-1 truncate text-[13px] font-medium">{p.title}</span>
+                  )}
                 </a>
               </li>
             );
           })}
         </ul>
-      )}
     </Card>
   );
 }
@@ -204,13 +202,13 @@ export function ProjectsCard({ fits, all, onShowAll, className }: { fits: Fits; 
 export function EducationCard({ fits, all, className }: { fits: Fits; all: boolean; className?: string }) {
   return (
     <Card title={all ? "Education & courses" : "Education & relevant courses"} delay={0.2} scrollLabel="Education list" className={className}>
-      <ul className="px-[18px] pb-1">
+      <ul className="px-5 pb-1">
         {DATA.education.map((s) => {
           const courses = s.courses.filter((c) => fits(c.roles));
           return (
             <li key={s.school + s.degree} className="flex gap-3 border-t py-2.5">
               <Mark mark={s.mark} color={s.color} logoUrl={s.logoUrl} />
-              <div className="min-w-0">
+              <div className="min-w-0 flex-1">
                 <b className="font-semibold">{s.school}</b>
                 <p className="text-xs text-muted-foreground">{s.degree} · <span className="font-mono">{s.start} → {s.end}</span></p>
                 {courses.length > 0 && (
@@ -221,7 +219,7 @@ export function EducationCard({ fits, all, className }: { fits: Fits; all: boole
           );
         })}
         {DATA.certifications.map((c) => (
-          <li key={c.name} className="flex items-center gap-3 border-t pt-2.5">
+          <li key={c.name} className="flex items-center gap-3 border-t py-2.5">
             <Mark mark={c.mark} color={c.color} logoUrl={c.logoUrl} />
             <div className="min-w-0">
               <b className="text-[13px] font-semibold">{c.name}</b>

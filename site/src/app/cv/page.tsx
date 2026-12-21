@@ -15,7 +15,7 @@ export default function CvPage() {
   return (
     <div data-page="cv" className="min-h-dvh pb-24">
       <div data-print="hide" className="sticky top-0 z-20 border-b bg-page/90 backdrop-blur">
-        <div className="mx-auto flex max-w-[860px] items-center gap-2 px-5 py-3">
+        <div className="mx-auto flex max-w-[860px] items-center gap-2 px-5 py-3 xl:h-[88px] xl:py-0">
           <Link href="/" className={btn}>← Back</Link>
           <span className="ml-2 hidden text-[13px] text-muted-foreground sm:inline">{DATA.name} · CV</span>
           <PrintButton className={`${btn} ml-auto`} />
