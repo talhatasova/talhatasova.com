@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>talhatasova.com mimarisi</title>
+<meta name="claude:search" content="Bir kişisel portfolyo sitesinin AWS bulut mimarisini anlatan sayfa. Ziyaretçi isteğinin DNS'ten CloudFront'a, S3'e ve sayaç API'sine nasıl aktığını gösteren bir diyagram, servislerin ne için kullanıldığını ve nerede durduğunu listeleyen bir tablo ve projedeki karmaşıklığın nereden geldiğini gösteren çubuklar içerir. Cloud Resume Challenge mimari şeması.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf2,#0d1c24);--ink:light-dark(#13242e,#e6eef1);--sea:light-dark(#bfe3ee,#123542);--land:light-dark(#fbfbf2,#16303b);--brown:light-dark(#a8551b,#e0965c);--route:light-dark(#d6127e,#ff5aaf);--muted:light-dark(#4a5d68,#9fb4bd);--line:light-dark(#d5d9cc,#2a4652)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Overpass,system-ui,sans-serif;overflow-x:clip}
+.scroll{overflow-x:auto}
+header,section{max-width:1240px;margin:0 auto;padding:0 20px}
+header{padding-top:36px}
+h1{font-size:clamp(30px,4.4vw,48px);line-height:1.05;font-weight:800;margin:0 0 12px;max-width:22ch}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;font-weight:800;margin:0 0 14px}
+p{max-width:68ch;margin:0 0 14px}
+.lede{font-size:18px;color:var(--muted)}
+.map{background:var(--sea);margin-top:24px;padding:24px 0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px;display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:24px;align-items:start}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+figure{margin:0}
+svg{width:100%;height:auto;display:block}
+figcaption{font-size:14px;color:var(--muted);margin-top:8px}
+.legend{background:var(--land);border:2px solid var(--brown);border-radius:6px;padding:16px;font-size:14px}
+.legend h3{margin:0 0 8px;font-size:16px}
+.legend ol{margin:0;padding-inline-start:20px}
+.legend li{margin-bottom:6px}
+.k{display:inline-block;width:26px;height:4px;vertical-align:middle;margin-inline-end:6px;border-radius:2px}
+section{padding-top:44px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:start;padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:800}
+.tag{font-size:13px;font-weight:600;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.g{background:var(--sea)}.e{background:light-dark(#f3e1d3,#3d2a1d)}.c{background:light-dark(#f8d7e8,#43213a)}
+.bars{display:grid;gap:10px;margin:18px 0 8px;max-width:820px}
+.bar{display:grid;grid-template-columns:200px minmax(0,1fr);gap:12px;align-items:center;font-size:15px}
+@media(max-width:600px){.bar{grid-template-columns:minmax(0,1fr)}}
+.track{background:var(--line);border-radius:4px;height:26px;position:relative}
+.fill{height:100%;border-radius:4px;display:flex;align-items:center;padding-inline-start:8px;font-weight:800;font-size:13px;color:#fff;white-space:nowrap}
+.big{display:flex;flex-wrap:wrap;gap:28px;margin:10px 0 18px}
+.big div{font-size:14px;color:var(--muted)}
+.big b{display:block;font-size:40px;line-height:1;color:var(--ink);font-weight:800}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}
+.card{border-top:4px solid var(--brown);padding-top:12px}
+.card.hl{border-color:var(--route)}
+.card h3{margin:0 0 6px;font-size:18px}
+footer{max-width:1240px;margin:48px auto 0;padding:20px;color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
+/* svg */
+.zone{fill:none;stroke:var(--brown);stroke-width:1.5;stroke-dasharray:6 5}
+.zl{fill:var(--brown);font-size:13px;font-weight:800}
+.box{fill:var(--land);stroke:currentColor;stroke-width:1.5}
+.box.cf{stroke:var(--route);stroke-width:2.5}
+.t{fill:currentColor;font-size:14px;font-weight:800}
+.s{fill:var(--muted);font-size:12px}
+.req{stroke:var(--route);stroke-width:2.5;fill:none}
+.dep{stroke:var(--brown);stroke-width:2;fill:none;stroke-dasharray:7 5}
+.aux{stroke:currentColor;stroke-width:1.3;fill:none;stroke-dasharray:3 4}
+.lr{fill:var(--route);font-size:12px;font-weight:800}
+.ld{fill:var(--brown);font-size:12px;font-weight:800}
+.la{fill:var(--muted);font-size:12px}
+.num{fill:var(--route)}
+.numt{fill:#fff;font-size:12px;font-weight:800}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Site üç parçadan oluşuyor. Gerisi onları güvenli ve otomatik tutuyor.</h1>
+  <p class="lede">Ziyaretçinin gördüğü şey S3'teki statik dosyalar, CloudFront ve bir sayaç. Diğer bütün parçalar ya Cloud Resume Challenge'ın zorunlu tuttuğu adımlar ya da bu üç parçayı güvenli tutan izin ve bağlantı kaynakları.</p>
+</header>
+
+<div class="map">
+  <div class="wrap">
+    <figure>
+      <svg viewBox="0 0 1100 590" role="img" aria-label="İstek akışı: ziyaretçi Cloudflare DNS'ten adresi alır, CloudFront'a HTTPS ile gelir; CloudFront statik dosyaları private S3'ten, sayacı API Gateway, Lambda ve DynamoDB'den getirir. Deploy: GitHub Actions OIDC ile kısa ömürlü bir IAM rolü alıp S3'e yükler ve CloudFront önbelleğini temizler. Terraform her şeyi kurar ve durumunu ayrı bir S3 bucket'ında tutar.">
+        <defs>
+          <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--route)"/></marker>
+          <marker id="ad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--brown)"/></marker>
+          <marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+        </defs>
+
+        <!-- zones -->
+        <rect class="zone" x="175" y="30" width="170" height="170" rx="8"/>
+        <text class="zl" x="187" y="50">Cloudflare</text>
+        <rect class="zone" x="370" y="30" width="255" height="345" rx="8"/>
+        <text class="zl" x="382" y="50">AWS global (us-east-1)</text>
+        <rect class="zone" x="650" y="30" width="440" height="545" rx="8"/>
+        <text class="zl" x="662" y="50">AWS eu-north-1 (Stockholm)</text>
+        <rect class="zone" x="175" y="385" width="170" height="100" rx="8"/>
+        <text class="zl" x="187" y="405">GitHub</text>
+
+        <!-- visitor -->
+        <rect class="box" x="15" y="110" width="135" height="58" rx="6"/>
+        <text class="t" x="82" y="135" text-anchor="middle">Ziyaretçi</text>
+        <text class="s" x="82" y="154" text-anchor="middle">tarayıcı</text>
+
+        <!-- DNS -->
+        <rect class="box" x="190" y="110" width="140" height="58" rx="6"/>
+        <text class="t" x="260" y="135" text-anchor="middle">DNS</text>
+        <text class="s" x="260" y="154" text-anchor="middle">CNAME → CloudFront</text>
+        <path class="req" d="M150 128H188" marker-end="url(#ar)"/>
+        <circle class="num" cx="169" cy="113" r="9"/><text class="numt" x="169" y="117" text-anchor="middle">1</text>
+
+        <!-- ACM -->
+        <rect class="box" x="395" y="68" width="205" height="50" rx="6"/>
+        <text class="t" x="497" y="89" text-anchor="middle">ACM sertifikası</text>
+        <text class="s" x="497" y="107" text-anchor="middle">HTTPS kilidi</text>
+
+        <!-- CloudFront -->
+        <rect class="box cf" x="395" y="140" width="205" height="215" rx="6"/>
+        <text class="t" x="497" y="164" text-anchor="middle">CloudFront</text>
+        <text class="s" x="497" y="182" text-anchor="middle">CDN, önbellek, tek giriş noktası</text>
+        <rect class="box" x="410" y="196" width="175" height="44" rx="4"/>
+        <text class="t" x="497" y="214" text-anchor="middle" style="font-size:12px">CloudFront Function</text>
+        <text class="s" x="497" y="231" text-anchor="middle">www → apex, /x/ → index.html</text>
+        <rect class="box" x="410" y="248" width="175" height="44" rx="4"/>
+        <text class="t" x="497" y="266" text-anchor="middle" style="font-size:12px">Güvenlik başlıkları</text>
+        <text class="s" x="497" y="283" text-anchor="middle">HSTS, X-Frame-Options…</text>
+        <text class="s" x="497" y="314" text-anchor="middle">/*  →  S3</text>
+        <text class="s" x="497" y="334" text-anchor="middle">/api/*  →  API Gateway</text>
+        <path class="aux" d="M497 118V138"/>
+
+        <path class="req" d="M82 168V255H393" marker-end="url(#ar)"/>
+        <circle class="num" cx="82" cy="212" r="9"/><text class="numt" x="82" y="216" text-anchor="middle">2</text>
+        <text class="lr" x="100" y="246">HTTPS istek</text>
+
+        <!-- S3 site -->
+        <rect class="box" x="670" y="75" width="215" height="58" rx="6"/>
+        <text class="t" x="777" y="99" text-anchor="middle">S3 · site dosyaları</text>
+        <text class="s" x="777" y="118" text-anchor="middle">private, sadece CloudFront (OAC)</text>
+        <path class="req" d="M600 175H630V104H668" marker-end="url(#ar)"/>
+        <circle class="num" cx="630" cy="140" r="9"/><text class="numt" x="630" y="144" text-anchor="middle">3</text>
+
+        <!-- API -->
+        <rect class="box" x="670" y="215" width="125" height="58" rx="6"/>
+        <text class="t" x="732" y="239" text-anchor="middle">API Gateway</text>
+        <text class="s" x="732" y="258" text-anchor="middle">max 10 istek/sn</text>
+        <rect class="box" x="820" y="215" width="115" height="58" rx="6"/>
+        <text class="t" x="877" y="239" text-anchor="middle">Lambda</text>
+        <text class="s" x="877" y="258" text-anchor="middle">Python sayaç</text>
+        <rect class="box" x="960" y="215" width="115" height="58" rx="6"/>
+        <text class="t" x="1017" y="239" text-anchor="middle">DynamoDB</text>
+        <text class="s" x="1017" y="258" text-anchor="middle">visits: +1</text>
+        <path class="req" d="M600 330H645V244H668" marker-end="url(#ar)"/>
+        <circle class="num" cx="645" cy="300" r="9"/><text class="numt" x="645" y="304" text-anchor="middle">4</text>
+        <path class="req" d="M795 244H818" marker-end="url(#ar)"/>
+        <path class="req" d="M935 244H958" marker-end="url(#ar)"/>
+
+        <!-- logs -->
+        <rect class="box" x="820" y="305" width="115" height="48" rx="6"/>
+        <text class="t" x="877" y="326" text-anchor="middle" style="font-size:12px">CloudWatch Logs</text>
+        <text class="s" x="877" y="343" text-anchor="middle">14 gün</text>
+        <path class="aux" d="M877 273V303" marker-end="url(#aa)"/>
+
+        <!-- deploy path -->
+        <rect class="box" x="15" y="420" width="135" height="58" rx="6"/>
+        <text class="t" x="82" y="445" text-anchor="middle">Sen</text>
+        <text class="s" x="82" y="464" text-anchor="middle">git push</text>
+        <rect class="box" x="190" y="420" width="140" height="58" rx="6"/>
+        <text class="t" x="260" y="445" text-anchor="middle">GitHub Actions</text>
+        <text class="s" x="260" y="464" text-anchor="middle">test, build</text>
+        <path class="dep" d="M150 449H188" marker-end="url(#ad)"/>
+
+        <rect class="box" x="395" y="420" width="205" height="58" rx="6"/>
+        <text class="t" x="497" y="445" text-anchor="middle">IAM rolü (OIDC)</text>
+        <text class="s" x="497" y="464" text-anchor="middle">kısa ömürlü, sadece main dalı</text>
+        <path class="dep" d="M330 449H393" marker-end="url(#ad)"/>
+        <text class="ld" x="340" y="440">OIDC</text>
+
+        <path class="dep" d="M600 438H700V135" marker-end="url(#ad)"/>
+        <text class="ld" x="708" y="400">dosyaları yükle</text>
+        <path class="dep" d="M560 420V357" marker-end="url(#ad)"/>
+        <text class="ld" x="566" y="400">önbelleği temizle</text>
+
+        <!-- terraform -->
+        <rect class="box" x="15" y="510" width="135" height="58" rx="6"/>
+        <text class="t" x="82" y="535" text-anchor="middle">Terraform</text>
+        <text class="s" x="82" y="554" text-anchor="middle">her şeyi kurar</text>
+        <rect class="box" x="670" y="510" width="215" height="58" rx="6"/>
+        <text class="t" x="777" y="534" text-anchor="middle">S3 · Terraform state</text>
+        <text class="s" x="777" y="553" text-anchor="middle">ne kurulu, kaydını tutar</text>
+        <path class="aux" d="M150 539H668" marker-end="url(#aa)"/>
+        <text class="la" x="380" y="531">durumunu yazar</text>
+      </svg>
+      <figcaption>Pembe çizgi ziyaretçinin isteği, kahverengi kesikli çizgi deploy. Kesikli çerçeveler servisin nerede çalıştığını gösteriyor.</figcaption>
+    </figure>
+
+    <aside class="legend">
+      <h3>Bir ziyaret nasıl akıyor</h3>
+      <ol>
+        <li><b>DNS:</b> Tarayıcı talhatasova.com'u sorar, Cloudflare CloudFront'un adresini verir.</li>
+        <li><b>CloudFront:</b> İstek HTTPS ile en yakın edge noktasına gelir. Function adresi düzeltir, yanıta güvenlik başlıkları eklenir.</li>
+        <li><b>S3:</b> Sayfa önbellekte yoksa private bucket'tan alınır. Bucket'a başka kimse erişemez.</li>
+        <li><b>Sayaç:</b> Sayfa yüklenince <code>/api/visits</code> çağrılır: API Gateway → Lambda → DynamoDB sayıyı 1 artırır.</li>
+      </ol>
+      <p style="margin:12px 0 0"><span class="k" style="background:var(--route)"></span>istek
+      <br><span class="k" style="background:var(--brown)"></span>deploy</p>
+    </aside>
+  </div>
+</div>
+
+<section>
+  <h2>Hangi servis ne için, nerede</h2>
+  <div class="scroll">
+  <table class="stack">
+    <thead><tr><th>Servis</th><th>Ne işe yarıyor</th><th>Nerede</th><th>Neden var</th></tr></thead>
+    <tbody id="svc"></tbody>
+  </table>
+  </div>
+  <p style="margin-top:12px;font-size:14px;color:var(--muted)">Etiketler: <span class="tag g">temel</span> her statik site için gerekli, <span class="tag c">CRC</span> challenge'ın istediği, <span class="tag e">güvenlik/otomasyon</span> en iyi pratik.</p>
+</section>
+
+<section>
+  <h2>Karmaşıklık nereden geliyor?</h2>
+  <p>İki ayrı şeyi karıştırmamak gerekiyor: <b>kod miktarı</b> ile <b>bulut parçası sayısı</b>. Kod çoğunlukla şablondan geliyor. Bulut parçaları ise şablondan değil, Cloud Resume Challenge'dan geliyor.</p>
+
+  <div class="big">
+    <div><b>%70</b>graf düğümlerinin şablondan gelen payı (458'in 319'u)</div>
+    <div><b>~4.700</b>satır şablon kodu (site/src)</div>
+    <div><b>~550</b>satır senin altyapı + backend kodun</div>
+    <div><b>26</b>AWS + Cloudflare kaynağı</div>
+  </div>
+
+  <h3 style="margin:24px 0 4px">26 kaynak üç işe dağılıyor</h3>
+  <div class="bars" id="bars"></div>
+  <p style="font-size:14px;color:var(--muted)">Ayrıca 3 kaynak, Terraform'un kendi state bucket'ı için bir kez kuruldu.</p>
+
+  <div class="cols" style="margin-top:28px">
+    <div class="card">
+      <h3>En basit hali: 4 servis</h3>
+      <p>Sadece site istenseydi S3, CloudFront, ACM ve DNS yeterdi. GitHub Pages veya Cloudflare Pages ile sıfır bulut kaynağı da olabilirdi.</p>
+    </div>
+    <div class="card hl">
+      <h3>Challenge'ın eklediği: sayaç, IaC, CI/CD</h3>
+      <p>Ziyaretçi sayacı tek başına 10 kaynak demek: API, Lambda, veritabanı ve aralarındaki izinler. Amaç siteyi değil, bulut becerisini göstermek. Recruiter'ın göreceği değer de bu.</p>
+    </div>
+    <div class="card">
+      <h3>Görünmeyen ama gerekli: izinler</h3>
+      <p>Kaynakların yaklaşık üçte biri "yapıştırıcı": bucket policy, IAM rolleri, sertifika doğrulama kayıtları. Her biri "kim, neye, ne kadar erişebilir" sorusunun cevabı.</p>
+    </div>
+  </div>
+</section>
+
+<footer>Kaynak: infra/*.tf, graphify grafı (2026-12-21). Aylık maliyet bu trafikte birkaç sent; Free plan kredisinden düşüyor.</footer>
+
+<script>
+{
+const svc=[
+ ["Cloudflare DNS","talhatasova.com adını CloudFront'a yönlendirir","Cloudflare","g","temel"],
+ ["CloudFront","Siteyi dünyaya HTTPS ile, önbellekli sunar. Tek giriş noktası","AWS global","g","temel"],
+ ["ACM","HTTPS sertifikası (otomatik yenilenir)","us-east-1","g","temel"],
+ ["S3 (site)","Build edilmiş HTML/JS/CSS dosyaları","eu-north-1","g","temel"],
+ ["CloudFront Function","www → apex yönlendirme, alt sayfa adresleri","AWS global","g","temel"],
+ ["Response headers policy","Tarayıcı güvenlik başlıkları","AWS global","e","güvenlik/otomasyon"],
+ ["API Gateway","/api/visits uç noktası, istek limiti","eu-north-1","c","CRC"],
+ ["Lambda","Sayacı artıran Python kodu","eu-north-1","c","CRC"],
+ ["DynamoDB","Ziyaret sayısını saklar","eu-north-1","c","CRC"],
+ ["CloudWatch Logs","Lambda logları, 14 gün","eu-north-1","e","güvenlik/otomasyon"],
+ ["IAM + OIDC","GitHub'a anahtarsız, kısa ömürlü deploy yetkisi","global (IAM)","c","CRC"],
+ ["S3 (state)","Terraform'un neyi kurduğunun kaydı","eu-north-1","c","CRC"],
+ ["GitHub Actions","Test, build, deploy","GitHub","c","CRC"]
+];
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.getElementById('svc').innerHTML=svc.map(([a,b,c,k,t])=>`<tr><td><b>${esc(a)}</b></td><td>${esc(b)}</td><td>${esc(c)}</td><td><span class="tag ${k}">${esc(t)}</span></td></tr>`).join('');
+const bars=[["Statik site + HTTPS + DNS",13,"var(--brown)"],["Ziyaretçi sayacı",10,"var(--route)"],["GitHub deploy yetkisi",3,"#4a5d68"]];
+document.getElementById('bars').innerHTML=bars.map(([l,n,c])=>`<div class="bar"><span>${esc(l)}</span><div class="track"><div class="fill" style="width:${n/13*100}%;background:${c}">${n}</div></div></div>`).join('');
+}
+</script>
+</body>
+</html>

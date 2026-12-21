@@ -24,6 +24,8 @@ https://cloudresumechallenge.dev/docs/the-challenge/
    - 3 `opengraph-image.tsx` dosyası: edge runtime yerine `force-static` kullanılıyor, fontlar `fs.readFile` ile okunuyor. Slug OG dosyası `generateStaticParams`'ı `./page`'den alıyor.
    - `blog/page.tsx`: `force-static`. `?page=N` çalışmıyor, her zaman 1. sayfa gösteriliyor. 5'ten fazla yazı olursa statik sayfalama gerekecek.
 
+5. **Ana sayfa yeniden tasarlandı (2026-12-21):** tek ekranlık kart düzeni, rol filtresi (`?utm_role=`) ve `/cv` sayfası eklendi. Spec: [docs/design/home-spec.md](design/home-spec.md). Tasarım canvas'ı claude.ai artifact'i olarak duruyor (`b29b1803-e792-4d04-a395-123068d0ca00`). İçerik `site/src/data/resume.tsx` içinde ve hâlâ placeholder. Her öğenin `roles` alanı doldurulmalı.
+
 ## Bilinen sorunlar ve dikkat edilecekler
 - `trailingSlash` nedeniyle `/blog/x/` adresi `blog/x/index.html` dosyasına gidiyor. CloudFront'ta alt dizinler için `index.html` ekleyen bir **CloudFront Function** gerekecek (Lambda@Edge yasak, CloudFront Functions serbest).
 - OG görselleri uzantısız `opengraph-image` dosyaları olarak üretiliyor. S3'e yüklerken `Content-Type: image/png` verilmeli.

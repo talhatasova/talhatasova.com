@@ -1,7 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-import { motion, type MotionValue, useMotionValue, useSpring, useTransform } from "motion/react";
+import { motion, type MotionValue, useMotionValue, useReducedMotion, useSpring, useTransform } from "motion/react";
 import { createContext, useContext, useRef, type ReactNode } from "react";
 
 interface DockProps {
@@ -56,6 +56,7 @@ const DockIcon = ({ className, children }: DockIconProps) => {
   }
 
   const { mouseX, magnification, distance } = context;
+  const still = useReducedMotion();
 
   const distanceCalc = useTransform(mouseX, (val: number) => {
     const bounds = ref.current?.getBoundingClientRect() ?? { x: 0, width: 0 };
@@ -74,11 +75,11 @@ const DockIcon = ({ className, children }: DockIconProps) => {
   return (
     <motion.div
       ref={ref}
-      style={{ width: containerSize, height: containerSize }}
+      style={still ? { width: BASE_SIZE, height: BASE_SIZE } : { width: containerSize, height: containerSize }}
       className={cn("relative flex aspect-square items-center justify-center rounded-full shrink-0", className)}
     >
       <motion.div
-        style={{ width: iconSize, height: iconSize }}
+        style={still ? { width: BASE_ICON_SIZE, height: BASE_ICON_SIZE } : { width: iconSize, height: iconSize }}
         className="flex items-center justify-center"
       >
         {children}

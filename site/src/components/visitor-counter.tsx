@@ -15,8 +15,6 @@ export default function VisitorCounter() {
 
   if (count === null) return null;
   return (
-    <p className="text-center text-xs text-muted-foreground tabular-nums">
-      {count.toLocaleString("en-US")} visits
-    </p>
+    <span className="font-mono tabular-nums">{count.toLocaleString("en-US")} visits</span>
   );
 }

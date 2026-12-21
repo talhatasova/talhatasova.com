@@ -164,7 +164,7 @@ export const FlickeringGrid: React.FC<FlickeringGridProps> = ({
     if (!ctx) return
 
     let animationFrameId: number
-    let gridParams: ReturnType<typeof setupCanvas>
+    let gridParams!: ReturnType<typeof setupCanvas>
 
     const updateCanvasSize = () => {
       const newWidth = width || container.clientWidth
@@ -210,7 +210,10 @@ export const FlickeringGrid: React.FC<FlickeringGridProps> = ({
 
     intersectionObserver.observe(canvas)
 
-    if (isInView) {
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    if (still) {
+      drawGrid(ctx, canvas.width, canvas.height, gridParams.cols, gridParams.rows, gridParams.squares, gridParams.dpr)
+    } else if (isInView) {
       animationFrameId = requestAnimationFrame(animate)
     }
 
